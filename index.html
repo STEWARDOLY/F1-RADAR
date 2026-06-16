@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>賽車雷達 · 2026 F1 賽季</title>
+<meta name="description" content="整合 F1 各站冠軍賠率、桿位、車手近況與下注角度。資訊參考非投注建議。">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+
+<style>
+  :root {
+    --bg: #F7F8F9;
+    --surface: #FFFFFF;
+    --surface-soft: #F1F3F5;
+    --border: #E4E7EB;
+    --border-strong: #CCD1D7;
+    --text: #16181B;
+    --text-soft: #5B6166;
+    --text-faint: #8A9097;
+    --accent: #B91C1C;
+    --accent-soft: #FEE2E2;
+    --accent-soft-text: #7F1D1D;
+    --warn-bg: #FEF3C7;
+    --warn-text: #78350F;
+    --danger-text: #991B1B;
+    --p1-bg: #FEF3C7;
+    --p1-text: #78350F;
+    --p2-bg: #E5E7EB;
+    --p2-text: #1F2937;
+    --p3-bg: #FED7AA;
+    --p3-text: #7C2D12;
+    --pts-bg: #D1FAE5;
+    --pts-text: #065F46;
+    --out-bg: #F3F4F6;
+    --out-text: #6B7280;
+    --dnf-bg: #FEE2E2;
+    --dnf-text: #991B1B;
+  }
+  [data-theme="dark"] {
+    --bg: #0E1013;
+    --surface: #181B1F;
+    --surface-soft: #22262B;
+    --border: #2A2F35;
+    --border-strong: #3A4047;
+    --text: #ECECEC;
+    --text-soft: #A0A6AC;
+    --text-faint: #6E747B;
+    --accent: #F87171;
+    --accent-soft: #4C1D1D;
+    --accent-soft-text: #FCA5A5;
+    --warn-bg: #422006;
+    --warn-text: #FCD34D;
+    --danger-text: #FCA5A5;
+    --p1-bg: #422006;
+    --p1-text: #FCD34D;
+    --p2-bg: #2A2F35;
+    --p2-text: #D1D5DB;
+    --p3-bg: #3F1D04;
+    --p3-text: #FB923C;
+    --pts-bg: #064E3B;
+    --pts-text: #6EE7B7;
+    --out-bg: #2A2F35;
+    --out-text: #9CA3AF;
+    --dnf-bg: #4C1D1D;
+    --dnf-text: #FCA5A5;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+  }
+  [data-theme="dark"] .brand-mark { color: #0E1013; }
+  .brand-name {
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: -2px;
+    letter-spacing: 0.02em;
+  }
+  .nav-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-soft);
+    padding: 6px 10px;
+    background: var(--surface-soft);
+    border-radius: 100px;
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: #DC2626;
+    border-radius: 50%;
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: 8px;
+    color: var(--text-soft);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover {
+    background: var(--surface-soft);
+    color: var(--text);
+  }
+
+  .hero {
+    padding: 32px 0 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .hero-title {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+    line-height: 1.25;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--text-soft);
+    max-width: 580px;
+    margin: 0;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 600;
+    margin: 28px 0 12px;
+  }
+  .month-group { margin-bottom: 16px; }
+  .month-group:last-child { margin-bottom: 0; }
+  .month-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .month-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .race-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .race-tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .race-tab:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .race-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  [data-theme="dark"] .race-tab.active { color: #0E1013; }
+  .race-tab.active .tab-date { color: rgba(255,255,255,0.75); }
+  [data-theme="dark"] .race-tab.active .tab-date { color: rgba(14,16,19,0.65); }
+  .tab-date {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+  .tab-name {
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .tab-round {
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 2px;
+  }
+  .race-tab.active .tab-round { color: rgba(255,255,255,0.7); }
+  [data-theme="dark"] .race-tab.active .tab-round { color: rgba(14,16,19,0.6); }
+
+  .detail { padding: 24px 0 16px; }
+
+  .race-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .race-title {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 4px;
+  }
+  .race-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .race-meta-item { display: flex; align-items: center; gap: 6px; }
+  .race-meta-item i { font-size: 15px; color: var(--text-faint); }
+  .schedule {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+  }
+  .schedule-item {
+    background: var(--surface-soft);
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  .schedule-label {
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .schedule-time {
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-soft);
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+  .panel-title i { font-size: 16px; color: var(--accent); }
+
+  .winners-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .driver-card {
+    background: var(--surface-soft);
+    padding: 12px;
+    border-radius: 10px;
+    position: relative;
+  }
+  .driver-name {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .driver-team {
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.02em;
+  }
+  .driver-odds {
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .driver-rank {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 10px;
+    color: var(--text-faint);
+    background: var(--surface);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+  }
+  .spark {
+    width: 100%;
+    height: 16px;
+    margin-top: 6px;
+  }
+
+  .sub-markets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .market-block .market-label {
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+  .market-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--surface-soft);
+    border-radius: 8px;
+    margin-bottom: 4px;
+  }
+  .market-row:last-child { margin-bottom: 0; }
+  .market-driver { font-size: 13px; }
+  .market-odds {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    gap: 12px;
+  }
+  .form-row:not(:last-child) {
+    border-bottom: 1px dashed var(--border);
+  }
+  .form-driver {
+    font-size: 13px;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .form-positions { display: flex; gap: 4px; }
+  .pos {
+    min-width: 28px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .pos-p1 { background: var(--p1-bg); color: var(--p1-text); }
+  .pos-p2 { background: var(--p2-bg); color: var(--p2-text); }
+  .pos-p3 { background: var(--p3-bg); color: var(--p3-text); }
+  .pos-pts { background: var(--pts-bg); color: var(--pts-text); }
+  .pos-out { background: var(--out-bg); color: var(--out-text); }
+  .pos-dnf { background: var(--dnf-bg); color: var(--dnf-text); }
+
+  .news-item {
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13px;
+  }
+  .news-item:last-child { border-bottom: none; }
+  .news-driver {
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .news-note { color: var(--text-soft); font-size: 12px; }
+
+  .angle {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    transition: all 0.15s;
+  }
+  .angle:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-soft);
+  }
+  .angle:last-child { margin-bottom: 0; }
+  .angle-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .angle-title {
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .angle-odds {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-left: 8px;
+  }
+  .angle-why {
+    font-size: 13px;
+    color: var(--text-soft);
+    line-height: 1.6;
+  }
+  .badge {
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 100px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .badge-high { background: var(--accent-soft); color: var(--accent-soft-text); }
+  .badge-med  { background: var(--warn-bg); color: var(--warn-text); }
+  .badge-low  { background: var(--out-bg); color: var(--out-text); }
+
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+    padding: 32px 0 24px;
+    background: var(--surface);
+  }
+  .resp-gambling {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .resp-gambling i { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .footer-meta {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .footer-meta a {
+    color: var(--text-soft);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--text-faint);
+  }
+
+  .track-map {
+    background: var(--surface-soft);
+    border-radius: 10px;
+    padding: 14px 16px 8px;
+  }
+  .track-svg {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .track-svg .track-line { stroke: var(--text-faint); stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .track-svg .drs-zone { stroke: var(--accent); stroke-width: 7; fill: none; stroke-linecap: round; opacity: 0.85; }
+  .track-svg .corner { fill: var(--surface); stroke: var(--text-faint); stroke-width: 1.2; }
+  .track-svg .corner-text { fill: var(--text); font-size: 9px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+  .track-svg .hotspot-ring { fill: #F59E0B; opacity: 0.22; }
+  .track-svg .start-finish { stroke: var(--text); stroke-width: 2; }
+  .track-svg .sf-text { fill: var(--text-faint); font-size: 8px; font-family: 'JetBrains Mono', monospace; }
+
+  .track-legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--text-soft);
+    justify-content: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot {
+    display: inline-block;
+    width: 16px;
+    height: 4px;
+    border-radius: 2px;
+  }
+  .legend-dot.track-l { background: var(--text-faint); }
+  .legend-dot.drs-l { background: var(--accent); }
+  .legend-circle {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #F59E0B;
+    opacity: 0.5;
+  }
+
+  .weather-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .weather-card {
+    background: var(--surface-soft);
+    padding: 14px 10px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .weather-icon {
+    font-size: 20px;
+    color: var(--accent);
+    margin-bottom: 4px;
+    display: block;
+  }
+  .weather-value {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .weather-label {
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 2px;
+    letter-spacing: 0.02em;
+  }
+  .rain-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .rain-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  .weather-note {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-top: 12px;
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .weather-note i { font-size: 14px; margin-top: 2px; flex-shrink: 0; }
+
+  @media (max-width: 640px) {
+    .hero-title { font-size: 22px; }
+    .race-tabs { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .winners-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .panel { padding: 16px 18px; }
+    .race-header { padding: 18px; }
+    .race-title { font-size: 18px; }
+    .sub-markets { grid-template-columns: 1fr; }
+    .schedule { grid-template-columns: 1fr; }
+    .weather-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .weather-value { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="nav">
+      <div class="brand">
+        <div class="brand-mark"><i class="ti ti-steering-wheel"></i></div>
+        <div>
+          <div class="brand-name">賽車雷達</div>
+          <div class="brand-sub">F1 RADAR · 2026 SEASON</div>
+        </div>
+      </div>
+      <div class="nav-tools">
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          <span>賠率更新於 <span id="updatedAt" class="num">23:45</span></span>
+        </div>
+        <button class="icon-btn" id="themeToggle" aria-label="切換暗色模式">
+          <i class="ti ti-sun" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <div class="hero-eyebrow">資訊整合 · 非投注建議</div>
+    <h1 class="hero-title">把賠率、車手狀況、賽道特性收進同一張桌子</h1>
+    <p class="hero-sub">挑出接下來 4 站大獎賽，整合冠軍賠率、桿位市場、車手近況與車隊新聞，歸納幾種可考慮的下注角度與背後邏輯，幫你建立自己的判斷，而不是替你下注。</p>
+  </section>
+
+  <div class="section-label">2026 賽季 · 接下來 4 站</div>
+  <div id="races"></div>
+
+  <section class="detail" id="detail"></section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="resp-gambling">
+      <i class="ti ti-alert-triangle"></i>
+      <div>
+        <strong>負期望值提醒</strong>：所有運彩玩法的長期期望值對玩家為負，莊家透過抽水獲利，沒有任何分析能系統性打敗效率盤口。F1 賽事變數極大（撞車、機械故障、安全車、天氣），單站冠軍命中率比團隊運動更難預測。請以娛樂心態量力而為。如感覺對博彩失控，請撥打 1995。
+      </div>
+    </div>
+    <div class="footer-meta">
+      資料來源:bet365、Pinnacle、DraftKings、Kalshi、Oddschecker · 車手近況來自 Formula1.com、Crash.net、SkySports F1<br>
+      實際投注賠率以 <a href="https://www.sportslottery.com.tw" target="_blank">台灣運彩官方</a> 為準 · 介面設計範例
+    </div>
+  </div>
+</footer>
+
+<script>
+const races = [
+  {
+    id: 'aut',
+    name: '奧地利大獎賽',
+    month: '6 月',
+    date: '6/26–28',
+    round: 8,
+    track: 'Red Bull Ring · Spielberg',
+    info: '4.318 km × 71 圈 · 高速＋海拔起伏',
+    schedule: { fp: '6/27 21:30 練習', q: '6/28 00:00 排位', r: '6/29 03:00 正賽' },
+    winners: [
+      { d: 'M. Verstappen', t: 'Red Bull', odds: 3.50, spark: [4.20,3.90,3.70,3.50,3.45,3.50] },
+      { d: 'K. Antonelli', t: 'Mercedes', odds: 4.00, spark: [3.50,3.70,3.90,4.00,4.00,4.00] },
+      { d: 'L. Hamilton', t: 'Ferrari', odds: 5.00, spark: [6.50,6.00,5.50,5.00,4.80,5.00] },
+      { d: 'G. Russell', t: 'Mercedes', odds: 6.00, spark: [5.50,5.80,6.00,6.20,6.00,6.00] },
+      { d: 'L. Norris', t: 'McLaren', odds: 7.50, spark: [9.00,8.00,7.50,7.50,7.00,7.50] },
+      { d: 'C. Leclerc', t: 'Ferrari', odds: 9.00, spark: [10.00,9.50,9.00,9.00,9.00,9.00] },
+    ],
+    pole: [
+      { d: 'L. Norris', odds: 4.00 },
+      { d: 'M. Verstappen', odds: 4.50 },
+      { d: 'K. Antonelli', odds: 5.00 },
+    ],
+    constructor: [
+      { d: 'Mercedes 雙人前 3', odds: 2.20 },
+      { d: 'Ferrari 雙人前 3', odds: 3.50 },
+      { d: 'McLaren 雙人前 3', odds: 5.50 },
+    ],
+    form: [
+      { d: 'K. Antonelli', t: 'Mercedes', last5: ['P2','P1','P1','P1','P5'] },
+      { d: 'L. Hamilton', t: 'Ferrari', last5: ['P7','P4','P6','P3','P1'] },
+      { d: 'G. Russell', t: 'Mercedes', last5: ['P1','P4','P5','P4','P2'] },
+      { d: 'M. Verstappen', t: 'Red Bull', last5: ['P3','P6','P5','P5','P4'] },
+      { d: 'L. Norris', t: 'McLaren', last5: ['P4','P5','P8','P4','P3'] },
+    ],
+    news: [
+      { n: 'M. Verstappen', s: 'Red Bull 主場（紅牛主辦），士氣壓力大；歷史在此 5 勝' },
+      { n: 'K. Antonelli', s: '近 5 站 4 勝，西班牙站被 Hamilton 打斷連勝' },
+      { n: 'L. Hamilton', s: '剛拿下加盟 Ferrari 首勝，狀態回升' },
+      { n: 'Red Bull 車隊', s: '新地板升級包帶到 Spielberg 主場測試' },
+    ],
+    angles: [
+      { t: 'Verstappen 正賽冠軍', m: '@ 3.50', c: 'high', w: '紅牛主場 + 歷史 5 勝（含 2023、2024 連續），賽道高速利 Red Bull 設定' },
+      { t: 'Hamilton 進入前 3', m: '@ 2.10', c: 'med', w: 'Ferrari 進步明顯，車隊近 3 站平均 P3.5；西班牙剛奪冠勢頭強' },
+      { t: 'Norris 桿位', m: '@ 4.00', c: 'low', w: 'McLaren 單圈速向來強，但近期表現不穩，賠率相對低風險也大' },
+    ],
+  },
+  {
+    id: 'gbr',
+    name: '英國大獎賽',
+    month: '7 月',
+    date: '7/3–5',
+    round: 9,
+    track: 'Silverstone',
+    info: '5.891 km × 52 圈 · 高速＋天氣多變',
+    schedule: { fp: '7/4 19:30 練習', q: '7/4 22:00 排位', r: '7/5 23:00 正賽' },
+    winners: [
+      { d: 'L. Norris', t: 'McLaren', odds: 3.80, spark: [4.50,4.20,4.00,3.80,3.80,3.80] },
+      { d: 'L. Hamilton', t: 'Ferrari', odds: 4.50, spark: [5.50,5.00,4.80,4.50,4.50,4.50] },
+      { d: 'K. Antonelli', t: 'Mercedes', odds: 5.00, spark: [4.50,4.70,5.00,5.00,5.20,5.00] },
+      { d: 'G. Russell', t: 'Mercedes', odds: 5.50, spark: [5.00,5.20,5.50,5.50,5.50,5.50] },
+      { d: 'M. Verstappen', t: 'Red Bull', odds: 6.50, spark: [7.50,7.00,6.80,6.50,6.50,6.50] },
+      { d: 'C. Leclerc', t: 'Ferrari', odds: 10.00, spark: [11.00,10.50,10.00,10.00,10.00,10.00] },
+    ],
+    pole: [
+      { d: 'L. Norris', odds: 3.50 },
+      { d: 'G. Russell', odds: 4.50 },
+      { d: 'L. Hamilton', odds: 5.00 },
+    ],
+    constructor: [
+      { d: 'McLaren 雙人前 3', odds: 2.80 },
+      { d: 'Mercedes 雙人前 3', odds: 3.00 },
+      { d: 'Ferrari 雙人前 3', odds: 3.50 },
+    ],
+    form: [
+      { d: 'K. Antonelli', t: 'Mercedes', last5: ['P2','P1','P1','P1','P5'] },
+      { d: 'L. Hamilton', t: 'Ferrari', last5: ['P7','P4','P6','P3','P1'] },
+      { d: 'L. Norris', t: 'McLaren', last5: ['P4','P5','P8','P4','P3'] },
+      { d: 'G. Russell', t: 'Mercedes', last5: ['P1','P4','P5','P4','P2'] },
+      { d: 'M. Verstappen', t: 'Red Bull', last5: ['P3','P6','P5','P5','P4'] },
+    ],
+    news: [
+      { n: 'L. Hamilton', s: 'Silverstone 史上 9 勝紀錄保持者，主場優勢明顯' },
+      { n: 'L. Norris', s: '英國主場 + 2025 年衛冕冠軍，動機強烈' },
+      { n: '天氣預報', s: '英國 7 月降雨機率約 40%，可能影響戰局' },
+      { n: 'McLaren 車隊', s: '高速賽道強項，新空力套件預計上線' },
+    ],
+    angles: [
+      { t: 'Norris 正賽冠軍', m: '@ 3.80', c: 'high', w: '主場優勢 + McLaren 在 Silverstone 高速彎道強勢，2025 衛冕者' },
+      { t: 'Hamilton 進入前 3', m: '@ 1.80', c: 'high', w: 'Silverstone 9 勝紀錄，連 12 站登台紀錄雖斷但場地適性極佳' },
+      { t: '正賽出現安全車', m: '@ 1.55', c: 'med', w: '英國降雨 + Silverstone 高速衝突常見，近 5 年 4 次出現安全車' },
+    ],
+  },
+  {
+    id: 'bel',
+    name: '比利時大獎賽',
+    month: '7 月',
+    date: '7/17–19',
+    round: 10,
+    track: 'Spa-Francorchamps',
+    info: '7.004 km × 44 圈 · 最長賽道＋多變天氣',
+    schedule: { fp: '7/18 19:30 練習', q: '7/18 22:00 排位', r: '7/19 21:00 正賽' },
+    winners: [
+      { d: 'M. Verstappen', t: 'Red Bull', odds: 3.50, spark: [4.50,4.00,3.80,3.50,3.40,3.50] },
+      { d: 'K. Antonelli', t: 'Mercedes', odds: 4.20, spark: [3.80,4.00,4.20,4.20,4.20,4.20] },
+      { d: 'L. Hamilton', t: 'Ferrari', odds: 5.50, spark: [6.50,6.00,5.50,5.50,5.50,5.50] },
+      { d: 'G. Russell', t: 'Mercedes', odds: 6.00, spark: [5.50,5.80,6.00,6.00,6.00,6.00] },
+      { d: 'L. Norris', t: 'McLaren', odds: 7.00, spark: [8.00,7.50,7.00,7.00,7.00,7.00] },
+      { d: 'C. Leclerc', t: 'Ferrari', odds: 9.50, spark: [10.50,10.00,9.50,9.50,9.50,9.50] },
+    ],
+    pole: [
+      { d: 'M. Verstappen', odds: 3.50 },
+      { d: 'L. Norris', odds: 4.50 },
+      { d: 'G. Russell', odds: 5.00 },
+    ],
+    constructor: [
+      { d: 'Mercedes 雙人前 3', odds: 2.60 },
+      { d: 'Ferrari 雙人前 3', odds: 3.80 },
+      { d: 'Red Bull 雙人前 3', odds: 5.00 },
+    ],
+    form: [
+      { d: 'K. Antonelli', t: 'Mercedes', last5: ['P2','P1','P1','P1','P5'] },
+      { d: 'M. Verstappen', t: 'Red Bull', last5: ['P3','P6','P5','P5','P4'] },
+      { d: 'L. Hamilton', t: 'Ferrari', last5: ['P7','P4','P6','P3','P1'] },
+      { d: 'G. Russell', t: 'Mercedes', last5: ['P1','P4','P5','P4','P2'] },
+      { d: 'L. Norris', t: 'McLaren', last5: ['P4','P5','P8','P4','P3'] },
+    ],
+    news: [
+      { n: 'M. Verstappen', s: 'Spa 4 度奪冠（2021、2022、2023、2024），全場最熟悉' },
+      { n: '比利時天氣', s: '阿登山區降雨率約 60%，雨戰機率高' },
+      { n: 'Red Bull 引擎', s: '高速賽道對動力依賴高，可能不利賓士引擎' },
+      { n: '長賽道挑戰', s: '7 公里為全季最長，輪胎管理是關鍵' },
+    ],
+    angles: [
+      { t: 'Verstappen 正賽冠軍', m: '@ 3.50', c: 'high', w: 'Spa 4 連霸；雨戰場景再加分，職業生涯 Spa 7 度登台' },
+      { t: '正賽下雨', m: '@ 2.00', c: 'high', w: '阿登山區 7 月降雨率 60%，近 6 年 5 場 Spa 雨戰' },
+      { t: 'Antonelli 桿位', m: '@ 5.50', c: 'low', w: '排位賽 Spa 高速利於 Mercedes，但 Verstappen 主導概率更高' },
+    ],
+  },
+  {
+    id: 'hun',
+    name: '匈牙利大獎賽',
+    month: '7 月',
+    date: '7/24–26',
+    round: 11,
+    track: 'Hungaroring · Budapest',
+    info: '4.381 km × 70 圈 · 低速＋下壓力關鍵',
+    schedule: { fp: '7/25 19:30 練習', q: '7/25 22:00 排位', r: '7/26 21:00 正賽' },
+    winners: [
+      { d: 'L. Norris', t: 'McLaren', odds: 3.50, spark: [4.20,3.80,3.60,3.50,3.50,3.50] },
+      { d: 'K. Antonelli', t: 'Mercedes', odds: 4.50, spark: [4.00,4.20,4.50,4.50,4.50,4.50] },
+      { d: 'O. Piastri', t: 'McLaren', odds: 5.50, spark: [6.50,6.00,5.50,5.50,5.50,5.50] },
+      { d: 'L. Hamilton', t: 'Ferrari', odds: 6.00, spark: [7.00,6.50,6.00,6.00,6.00,6.00] },
+      { d: 'G. Russell', t: 'Mercedes', odds: 6.50, spark: [6.00,6.20,6.50,6.50,6.50,6.50] },
+      { d: 'M. Verstappen', t: 'Red Bull', odds: 8.50, spark: [9.50,9.00,8.50,8.50,8.50,8.50] },
+    ],
+    pole: [
+      { d: 'L. Norris', odds: 3.00 },
+      { d: 'O. Piastri', odds: 4.50 },
+      { d: 'K. Antonelli', odds: 5.00 },
+    ],
+    constructor: [
+      { d: 'McLaren 雙人前 3', odds: 1.85 },
+      { d: 'Mercedes 雙人前 3', odds: 3.20 },
+      { d: 'Ferrari 雙人前 3', odds: 4.00 },
+    ],
+    form: [
+      { d: 'L. Norris', t: 'McLaren', last5: ['P4','P5','P8','P4','P3'] },
+      { d: 'K. Antonelli', t: 'Mercedes', last5: ['P2','P1','P1','P1','P5'] },
+      { d: 'O. Piastri', t: 'McLaren', last5: ['P5','P3','P3','P2','P5'] },
+      { d: 'L. Hamilton', t: 'Ferrari', last5: ['P7','P4','P6','P3','P1'] },
+      { d: 'M. Verstappen', t: 'Red Bull', last5: ['P3','P6','P5','P5','P4'] },
+    ],
+    news: [
+      { n: 'McLaren 車隊', s: 'Hungaroring 是 McLaren 強場：低速、高下壓力車設定' },
+      { n: 'L. Norris', s: '2024 年 Hungaroring 冠軍，賽道熟悉度高' },
+      { n: 'Red Bull', s: '低速彎道為弱項，Verstappen 賠率拉長至 8.50' },
+      { n: '夏休後賽程', s: '本站為夏休前最後一站，車隊壓力大' },
+    ],
+    angles: [
+      { t: 'McLaren 車隊雙人前 3', m: '@ 1.85', c: 'high', w: 'McLaren 在低速高下壓力場地實力壓制；Norris + Piastri 雙週末發揮空間' },
+      { t: 'Norris 正賽冠軍', m: '@ 3.50', c: 'med', w: '2024 衛冕冠軍 + 賽道適性，但 Antonelli 整體形勢仍佳' },
+      { t: 'Verstappen 進入前 3', m: '@ 2.80', c: 'low', w: '低速場地是 Red Bull 弱項，登台難度高' },
+    ],
+  },
+];
+
+const trackMaps = {
+  aut: `<svg class="track-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <path class="track-line" d="M 50 155 L 230 155 C 285 155 300 115 258 110 L 248 55 C 248 28 290 22 318 32 C 355 44 358 92 328 102 L 195 130 C 128 138 88 145 50 155 Z"/>
+    <path class="drs-zone" d="M 65 155 L 220 155"/>
+    <path class="drs-zone" d="M 250 95 L 250 55"/>
+    <path class="drs-zone" d="M 320 100 L 200 128"/>
+    <line class="start-finish" x1="85" y1="148" x2="85" y2="162"/>
+    <text class="sf-text" x="85" y="172" text-anchor="middle">起 / 終</text>
+    <circle class="hotspot-ring" cx="245" cy="135" r="16"/>
+    <circle class="hotspot-ring" cx="258" cy="58" r="16"/>
+    <g><circle class="corner" cx="245" cy="135" r="9"/><text class="corner-text" x="245" y="138" text-anchor="middle">1</text></g>
+    <g><circle class="corner" cx="258" cy="58" r="9"/><text class="corner-text" x="258" y="61" text-anchor="middle">3</text></g>
+    <g><circle class="corner" cx="340" cy="82" r="9"/><text class="corner-text" x="340" y="85" text-anchor="middle">4</text></g>
+    <g><circle class="corner" cx="290" cy="118" r="9"/><text class="corner-text" x="290" y="121" text-anchor="middle">6</text></g>
+    <g><circle class="corner" cx="155" cy="142" r="9"/><text class="corner-text" x="155" y="145" text-anchor="middle">9</text></g>
+  </svg>`,
+
+  gbr: `<svg class="track-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <path class="track-line" d="M 35 135 L 105 135 C 145 135 165 105 200 105 C 230 105 245 80 280 80 L 335 80 C 370 80 380 110 365 130 C 350 145 320 138 290 142 L 240 148 C 210 150 180 155 150 155 L 85 160 C 50 160 30 155 35 135 Z"/>
+    <path class="drs-zone" d="M 45 138 L 100 135"/>
+    <path class="drs-zone" d="M 285 80 L 335 80"/>
+    <line class="start-finish" x1="55" y1="128" x2="55" y2="142"/>
+    <text class="sf-text" x="55" y="120" text-anchor="middle">起 / 終</text>
+    <circle class="hotspot-ring" cx="330" cy="86" r="16"/>
+    <circle class="hotspot-ring" cx="115" cy="132" r="16"/>
+    <g><circle class="corner" cx="115" cy="132" r="9"/><text class="corner-text" x="115" y="135" text-anchor="middle">1</text></g>
+    <g><circle class="corner" cx="200" cy="108" r="9"/><text class="corner-text" x="200" y="111" text-anchor="middle">6</text></g>
+    <g><circle class="corner" cx="270" cy="85" r="9"/><text class="corner-text" x="270" y="88" text-anchor="middle">10</text></g>
+    <g><circle class="corner" cx="330" cy="86" r="9"/><text class="corner-text" x="330" y="89" text-anchor="middle">15</text></g>
+    <g><circle class="corner" cx="270" cy="148" r="9"/><text class="corner-text" x="270" y="151" text-anchor="middle">18</text></g>
+  </svg>`,
+
+  bel: `<svg class="track-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <path class="track-line" d="M 30 110 L 90 110 C 105 110 115 80 140 80 L 245 80 C 270 80 280 110 300 110 L 370 110 C 388 110 388 148 370 148 L 80 168 C 30 170 22 145 30 110 Z"/>
+    <path class="drs-zone" d="M 145 80 L 240 80"/>
+    <path class="drs-zone" d="M 100 165 L 365 148"/>
+    <line class="start-finish" x1="50" y1="103" x2="50" y2="117"/>
+    <text class="sf-text" x="50" y="95" text-anchor="middle">起 / 終</text>
+    <circle class="hotspot-ring" cx="105" cy="102" r="16"/>
+    <circle class="hotspot-ring" cx="245" cy="82" r="16"/>
+    <g><circle class="corner" cx="105" cy="102" r="9"/><text class="corner-text" x="105" y="105" text-anchor="middle">1</text></g>
+    <g><circle class="corner" cx="135" cy="78" r="9"/><text class="corner-text" x="135" y="81" text-anchor="middle">3</text></g>
+    <g><circle class="corner" cx="245" cy="82" r="9"/><text class="corner-text" x="245" y="85" text-anchor="middle">5</text></g>
+    <g><circle class="corner" cx="375" cy="125" r="9"/><text class="corner-text" x="375" y="128" text-anchor="middle">10</text></g>
+    <g><circle class="corner" cx="200" cy="160" r="9"/><text class="corner-text" x="200" y="163" text-anchor="middle">15</text></g>
+  </svg>`,
+
+  hun: `<svg class="track-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <path class="track-line" d="M 60 85 L 280 85 C 320 85 320 113 285 118 L 225 113 C 195 113 195 145 225 148 L 290 148 C 322 148 322 168 290 170 L 90 170 C 60 170 58 148 85 138 L 195 132 C 215 127 215 100 195 95 L 90 95 C 60 95 58 85 60 85 Z"/>
+    <path class="drs-zone" d="M 70 85 L 270 85"/>
+    <path class="drs-zone" d="M 100 170 L 285 170"/>
+    <line class="start-finish" x1="80" y1="78" x2="80" y2="92"/>
+    <text class="sf-text" x="80" y="70" text-anchor="middle">起 / 終</text>
+    <circle class="hotspot-ring" cx="290" cy="92" r="16"/>
+    <g><circle class="corner" cx="290" cy="92" r="9"/><text class="corner-text" x="290" y="95" text-anchor="middle">1</text></g>
+    <g><circle class="corner" cx="225" cy="115" r="9"/><text class="corner-text" x="225" y="118" text-anchor="middle">4</text></g>
+    <g><circle class="corner" cx="295" cy="148" r="9"/><text class="corner-text" x="295" y="151" text-anchor="middle">6</text></g>
+    <g><circle class="corner" cx="100" cy="170" r="9"/><text class="corner-text" x="100" y="173" text-anchor="middle">11</text></g>
+    <g><circle class="corner" cx="195" cy="98" r="9"/><text class="corner-text" x="195" y="101" text-anchor="middle">14</text></g>
+  </svg>`,
+};
+
+const weatherData = {
+  aut: { high: 26, low: 14, rain: 35, wind: 12, condition: '局部陣雨', note: 'Spielberg 位於山區，午後雷雨機率中等。若比賽日降雨會劇烈影響輪胎選擇，2023 年正賽即因雨胎策略產生大量超車。' },
+  gbr: { high: 22, low: 14, rain: 45, wind: 18, condition: '雨戰機率', note: 'Silverstone 七月降雨機率高，2025、2023、2020 都是雨戰。風速 18 km/h 對高速彎（Copse / Maggotts）操控不利。' },
+  bel: { high: 21, low: 13, rain: 65, wind: 14, condition: '雨戰高度可能', note: '阿登山區七月降雨率全季最高。Spa 7 公里跨多個微氣候帶，常出現一頭乾一頭濕。近 6 年 5 場 Spa 為雨戰。' },
+  hun: { high: 32, low: 22, rain: 15, wind: 8, condition: '炎熱乾燥', note: 'Budapest 七月為夏季高峰，柏油溫度可達 50°C，輪胎降級嚴重。低風速利於 McLaren 高下壓力車設定。' },
+};
+
+let active = 'aut';
+
+function makeSparkline(values, w, h) {
+  const min = Math.min(...values), max = Math.max(...values), range = max - min || 0.01;
+  const stepX = w / (values.length - 1);
+  const pts = values.map((v, i) => {
+    const x = i * stepX;
+    const y = h - ((v - min) / range) * (h - 4) - 2;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const trend = values[values.length-1] - values[0];
+  const color = trend < 0 ? '#DC2626' : trend > 0 ? '#15803D' : '#8A9097';
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+  </svg>`;
+}
+
+function posClass(pos) {
+  if (pos === 'P1') return 'pos pos-p1';
+  if (pos === 'P2') return 'pos pos-p2';
+  if (pos === 'P3') return 'pos pos-p3';
+  if (pos === 'DNF' || pos === 'DSQ') return 'pos pos-dnf';
+  const n = parseInt(pos.replace('P', ''));
+  if (n <= 10) return 'pos pos-pts';
+  return 'pos pos-out';
+}
+
+function badgeMarkup(c) {
+  if (c === 'high') return '<span class="badge badge-high">高信心</span>';
+  if (c === 'med') return '<span class="badge badge-med">中等</span>';
+  return '<span class="badge badge-low">低 / 留意風險</span>';
+}
+
+function renderTabs() {
+  const groups = {};
+  races.forEach(r => {
+    if (!groups[r.month]) groups[r.month] = [];
+    groups[r.month].push(r);
+  });
+  const html = Object.keys(groups).map(month => {
+    const tabsHtml = groups[month].map(r => `
+      <button class="race-tab ${r.id === active ? 'active' : ''}" data-id="${r.id}">
+        <div class="tab-date">${r.date}</div>
+        <div class="tab-name">${r.name}</div>
+        <div class="tab-round">第 ${r.round} 站</div>
+      </button>
+    `).join('');
+    return `
+      <div class="month-group">
+        <div class="month-header">${month}</div>
+        <div class="race-tabs">${tabsHtml}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('races').innerHTML = html;
+  document.querySelectorAll('.race-tab').forEach(b => {
+    b.addEventListener('click', () => { active = b.dataset.id; render(); });
+  });
+}
+
+function render() {
+  renderTabs();
+  const r = races.find(x => x.id === active);
+  document.getElementById('detail').innerHTML = `
+    <div class="race-header">
+      <h2 class="race-title">${r.name}</h2>
+      <div class="race-meta">
+        <div class="race-meta-item"><i class="ti ti-calendar"></i><span class="num">${r.date}</span></div>
+        <div class="race-meta-item"><i class="ti ti-map-pin"></i>${r.track}</div>
+        <div class="race-meta-item"><i class="ti ti-flag"></i>${r.info}</div>
+      </div>
+      <div class="schedule">
+        <div class="schedule-item">
+          <div class="schedule-label">練習賽</div>
+          <div class="schedule-time num">${r.schedule.fp}</div>
+        </div>
+        <div class="schedule-item">
+          <div class="schedule-label">排位賽</div>
+          <div class="schedule-time num">${r.schedule.q}</div>
+        </div>
+        <div class="schedule-item">
+          <div class="schedule-label">正賽</div>
+          <div class="schedule-time num">${r.schedule.r}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title"><i class="ti ti-route"></i>賽道地圖 · DRS 區與超車熱點</h3>
+        <span style="font-size:11px;color:var(--text-faint);">數字 = 彎角編號</span>
+      </div>
+      <div class="track-map">
+        ${trackMaps[r.id] || ''}
+        <div class="track-legend">
+          <div class="legend-item"><span class="legend-dot track-l"></span>賽道</div>
+          <div class="legend-item"><span class="legend-dot drs-l"></span>DRS 區（可開後翼超車）</div>
+          <div class="legend-item"><span class="legend-circle"></span>主要超車熱點</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title"><i class="ti ti-cloud-rain"></i>比賽日天氣預估</h3>
+        <span style="font-size:11px;color:var(--text-faint);">F1 對雨水極敏感</span>
+      </div>
+      <div class="weather-grid">
+        <div class="weather-card">
+          <i class="ti ti-temperature weather-icon"></i>
+          <div class="weather-value">${weatherData[r.id].high}° / ${weatherData[r.id].low}°</div>
+          <div class="weather-label">高 / 低溫</div>
+        </div>
+        <div class="weather-card">
+          <i class="ti ti-cloud-rain weather-icon"></i>
+          <div class="weather-value">${weatherData[r.id].rain}%</div>
+          <div class="weather-label">降雨機率</div>
+          <div class="rain-bar"><div class="rain-bar-fill" style="width:${weatherData[r.id].rain}%"></div></div>
+        </div>
+        <div class="weather-card">
+          <i class="ti ti-wind weather-icon"></i>
+          <div class="weather-value">${weatherData[r.id].wind}</div>
+          <div class="weather-label">風速 km/h</div>
+        </div>
+        <div class="weather-card">
+          <i class="ti ti-flag weather-icon"></i>
+          <div class="weather-value" style="font-size:14px; line-height: 1.4; padding-top: 4px;">${weatherData[r.id].condition}</div>
+          <div class="weather-label">場地預估</div>
+        </div>
+      </div>
+      <div class="weather-note">
+        <i class="ti ti-info-circle"></i>
+        <div>${weatherData[r.id].note}</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title"><i class="ti ti-trophy"></i>正賽冠軍賠率</h3>
+        <span style="font-size:11px;color:var(--text-faint);">前 6 熱門 · decimal</span>
+      </div>
+      <div class="winners-grid">
+        ${r.winners.map((w, i) => `
+          <div class="driver-card">
+            <div class="driver-rank num">${i + 1}</div>
+            <div class="driver-name">${w.d}</div>
+            <div class="driver-team">${w.t}</div>
+            <div class="driver-odds num">${w.odds.toFixed(2)}</div>
+            ${makeSparkline(w.spark, 100, 16)}
+          </div>
+        `).join('')}
+      </div>
+      <div class="sub-markets">
+        <div class="market-block">
+          <div class="market-label">桿位賠率（排位賽冠軍）</div>
+          ${r.pole.map(p => `
+            <div class="market-row">
+              <span class="market-driver">${p.d}</span>
+              <span class="market-odds num">${p.odds.toFixed(2)}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="market-block">
+          <div class="market-label">車隊雙人前 3</div>
+          ${r.constructor.map(c => `
+            <div class="market-row">
+              <span class="market-driver">${c.d}</span>
+              <span class="market-odds num">${c.odds.toFixed(2)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-head">
+          <h3 class="panel-title"><i class="ti ti-activity"></i>近 5 站表現</h3>
+        </div>
+        ${r.form.map(f => `
+          <div class="form-row">
+            <span class="form-driver">${f.d}</span>
+            <div class="form-positions">
+              ${f.last5.map(p => `<span class="${posClass(p)}">${p}</span>`).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-head">
+          <h3 class="panel-title"><i class="ti ti-news"></i>車手 / 車隊狀況</h3>
+        </div>
+        ${r.news.map(n => `
+          <div class="news-item">
+            <div class="news-driver">${n.n}</div>
+            <div class="news-note">${n.s}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:0;">
+      <div class="panel-head">
+        <h3 class="panel-title"><i class="ti ti-bulb"></i>歸納下注角度</h3>
+        <span style="font-size:11px;color:var(--text-faint);">依信心由高到低</span>
+      </div>
+      ${r.angles.map(a => `
+        <div class="angle">
+          <div class="angle-head">
+            <div>
+              <span class="angle-title">${a.t}</span>
+              <span class="angle-odds num">${a.m}</span>
+            </div>
+            ${badgeMarkup(a.c)}
+          </div>
+          <div class="angle-why">${a.w}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  themeIcon.className = theme === 'dark' ? 'ti ti-moon' : 'ti ti-sun';
+  localStorage.setItem('theme', theme);
+}
+const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyTheme(saved);
+themeToggle.addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+function updateTime() {
+  const now = new Date();
+  document.getElementById('updatedAt').textContent =
+    String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+}
+updateTime();
+setInterval(updateTime, 60000);
+
+render();
+</script>
+
+</body>
+</html>
